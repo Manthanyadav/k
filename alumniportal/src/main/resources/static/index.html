@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Alumni Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            transition: 0.5s;
+            min-height: 100vh;
+        }
+        .dark { background: #121212; }
+        h1 { margin-top: 20px; font-size: 32px; }
+        button {
+            padding: 10px 20px;
+            border: none;
+            margin: 10px;
+            border-radius: 10px;
+            background: #ff7e5f;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { transform: scale(1.1); background: #feb47b; }
+        input {
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            margin: 6px;
+            width: 220px;
+        }
+        .card {
+            background: rgba(255,255,255,0.12);
+            margin: 20px auto;
+            padding: 20px;
+            width: 320px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            animation: fadeIn 0.6s ease;
+        }
+        ul { list-style: none; padding: 0; }
+        li {
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        li button { background: red; padding: 5px 10px; font-size: 12px; margin: 0; }
+        .hidden { display: none; }
+        .toggle { position: fixed; top: 10px; right: 20px; font-size: 22px; cursor: pointer; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: translateY(0);} }
+    </style>
+</head>
+<body>
+
+<div class="toggle" onclick="toggleMode()">🌙</div>
+<h1>🎓 Alumni Engagement Portal</h1>
+
+<div id="loginPage">
+    <div class="card">
+        <h2>Login</h2>
+        <input id="username" placeholder="Username"><br>
+        <input id="password" type="password" placeholder="Password"><br>
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<div id="home" class="hidden">
+    <button onclick="showAdmin()">Admin Panel</button>
+    <button onclick="showUser()">User Panel</button>
+</div>
+
+<div id="adminPanel" class="hidden">
+    <h2>Admin Panel</h2>
+    <div class="card">
+        <input id="alumniInput" placeholder="Alumni Name">
+        <button onclick="addAlumni()">➕ Add Alumni</button><br>
+
+        <input id="studentInput" placeholder="Student Name">
+        <button onclick="addStudent()">➕ Add Student</button><br>
+
+        <input id="eventInput" placeholder="Event Name">
+        <button onclick="addEvent()">➕ Add Event</button>
+    </div>
+
+    <div class="card">
+        <h3>❌ Remove Students</h3>
+        <ul id="adminStudentList"></ul>
+    </div>
+    <button onclick="logout()">⬅ Logout</button>
+</div>
+
+<div id="userPanel" class="hidden">
+    <h2>User Dashboard</h2>
+    <div class="card">
+        <h3><i class="fa fa-user-graduate"></i> Alumni</h3>
+        <ul id="alumniList"></ul>
+    </div>
+    <div class="card">
+        <h3><i class="fa fa-users"></i> Students</h3>
+        <ul id="studentList"></ul>
+    </div>
+    <div class="card">
+        <h3><i class="fa fa-calendar"></i> Events</h3>
+        <ul id="eventList"></ul>
+    </div>
+    <button onclick="logout()">⬅ Logout</button>
+</div>
+
+<script>
+    // --- SAARA PURANA LOGIC YAHAN HAI ---
+
+    function login() {
+        let user = document.getElementById("username").value;
+        let pass = document.getElementById("password").value;
+
+        if(user === "harshit" && pass === "1234") {
+            document.getElementById("loginPage").classList.add("hidden");
+            document.getElementById("home").classList.remove("hidden");
+        } else {
+            alert("Wrong Credentials (harshit / 1234)");
+        }
+    }
+
+    function showAdmin() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        loadAdminList();
+    }
+
+    function showUser() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("userPanel").classList.remove("hidden");
+        loadData();
+    }
+
+    function logout() { location.reload(); }
+    function toggleMode() { document.body.classList.toggle("dark"); }
+
+    function addAlumni() {
+        let val = document.getElementById("alumniInput").value;
+        let data = JSON.parse(localStorage.getItem("alumni")) || [];
+        data.push(val);
+        localStorage.setItem("alumni", JSON.stringify(data));
+        alert("Alumni Added!");
+    }
+
+    function addStudent() {
+        let val = document.getElementById("studentInput").value;
+        let data = JSON.parse(localStorage.getItem("students")) || [];
+        data.push(val);
+        localStorage.setItem("students", JSON.stringify(data));
+        alert("Student Added!");
+        loadAdminList();
+    }
+
+    function addEvent() {
+        let val = document.getElementById("eventInput").value;
+        let data = JSON.parse(localStorage.getItem("events")) || [];
+        data.push(val);
+        localStorage.setItem("events", JSON.stringify(data));
+        alert("Event Added!");
+    }
+
+    function removeStudent(index) {
+        let data = JSON.parse(localStorage.getItem("students")) || [];
+        data.splice(index, 1);
+        localStorage.setItem("students", JSON.stringify(data));
+        loadAdminList();
+    }
+
+    function loadAdminList() {
+        let students = JSON.parse(localStorage.getItem("students")) || [];
+        document.getElementById("adminStudentList").innerHTML = students.map((s,i) =>
+            `<li>${s} <button onclick="removeStudent(${i})">❌</button></li>`
+        ).join("");
+    }
+
+    function loadData() {
+        let alumni = JSON.parse(localStorage.getItem("alumni")) || [];
+        let students = JSON.parse(localStorage.getItem("students")) || [];
+        let events = JSON.parse(localStorage.getItem("events")) || [];
+
+        document.getElementById("alumniList").innerHTML = alumni.map(a => `<li>${a}</li>`).join("");
+        document.getElementById("studentList").innerHTML = students.map(s => `<li>${s}</li>`).join("");
+        document.getElementById("eventList").innerHTML = events.map(e => `<li>${e}</li>`).join("");
+    }
+</script>
+</body>
+</html>
